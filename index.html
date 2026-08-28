@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AethyrosOnline</title>
+<meta name="description" content="Create characters, summon allies, and battle in AethyrosOnline." />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="nav-root"></div>
+<main class="page" id="app-root"></main>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/card.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Aethyros Battle Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #eee; text-align: center; }
+    .battle-area { display: flex; justify-content: space-around; margin-top: 20px; }
+    .character { border: 2px solid #444; padding: 10px; width: 200px; }
+    .hp-bar { height: 20px; background: red; margin-top: 5px; }
+    .log { margin-top: 20px; border: 1px solid #555; padding: 10px; height: 150px; overflow-y: auto; background: #222; }
+    button { margin: 5px; padding: 8px 12px; background: #333; color: #eee; border: none; cursor: pointer; }
+    button:hover { background: #555; }
+  </style>
+</head>
+<body>
+  <h1>Aethyros Battle Demo</h1>
+  <div class="battle-area">
+    <div class="character" id="player">
+      <h2>Lucifer (Rogue)</h2>
+      <div id="player-hp" class="hp-bar"></div>
+      <button onclick="basicAttack(player, enemy)">Attack</button>
+      <button onclick="useAbility(player, enemy, stealthStrike)">Stealth Strike</button>
+    </div>
+    <div class="character" id="enemy">
+      <h2>Goblin Raider</h2>
+      <div id="enemy-hp" class="hp-bar"></div>
+      <button onclick="basicAttack(enemy, player)">Enemy Attack</button>
+    </div>
+  </div>
+  <div class="log" id="combat-log"></div>
+
+  <script>
+    class Character {
+      constructor(name, hp, attack, defense) {
+        this.name = name;
+        this.hp = hp;
+        this.attack = attack;
+        this.defense = defense;
+      }
+      takeDamage(amount) {
+        let reduced = Math.max(0, amount - this.defense);
+        this.hp -= reduced;
+        log(`${this.name} takes ${reduced} damage! HP left: ${this.hp}`);
+        updateHPBars();
+        if (this.hp <= 0) log(`${this.name} has been defeated!`);
+      }
+    }
+
+    class Ability {
+      constructor(name, damage, cooldown) {
+        this.name = name;
+        this.damage = damage;
+        this.cooldown = cooldown * 1000; // ms
+        this.lastUsed = 0;
+      }
+      use(attacker, target) {
+        let now = Date.now();
+        if (now - this.lastUsed >= this.cooldown) {
+          this.lastUsed = now;
+          log(`${attacker.name} uses ${this.name} on ${target.name}!`);
+          target.takeDamage(this.damage);
+        } else {
+          log(`${this.name} is on cooldown!`);
+        }
+      }
+    }
+
+    function log(message) {
+      let logBox = document.getElementById("combat-log");
+      logBox.innerHTML += message + "<br>";
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    function updateHPBars() {
+      document.getElementById("player-hp").style.width = player.hp + "%";
+      document.getElementById("enemy-hp").style.width = enemy.hp + "%";
+    }
+
+    function basicAttack(attacker, target) {
+      log(`${attacker.name} attacks ${target.name}!`);
+      target.takeDamage(attacker.attack);
+    }
+
+    function useAbility(attacker, target, ability) {
+      ability.use(attacker, target);
+    }
+
+    // Initialize characters
+    let player = new Character("Lucifer", 100, 10, 5);
+    let enemy = new Character("Goblin Raider", 80, 8, 3);
+
+    // Abilities
+    let stealthStrike = new Ability("Stealth Strike", 20, 5);
+
+    // Set initial HP bars
+    updateHPBars();
+  </script>
+</body>
+</html>
